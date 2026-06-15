@@ -1,0 +1,16 @@
+{
+  "version": 2,
+  "tasks": [],
+  "lists": [
+    {
+      "id": "inbox",
+      "name": "收集箱",
+      "createdAt": 1780332262935
+    },
+    {
+      "id": "c2552854-44b4-4bf8-b11d-a9942ff4afcd",
+      "name": "TODO优化",
+      "createdAt": 1780375530375
+    }
+  ]
+}

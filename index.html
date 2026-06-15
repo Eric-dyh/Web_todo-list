@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Todo List</title>
+<link rel="stylesheet" href="css/style.css">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+<body>
+<div class="app-container">
+  <aside class="sidebar">
+    <div class="sidebar-inner">
+      <div class="sidebar-nav" id="sidebar-nav">
+        <div class="sidebar-nav-item active" data-tab="all">📋 所有</div>
+        <div class="sidebar-nav-item" data-tab="today">☀️ 今天</div>
+        <div class="sidebar-nav-item" data-tab="week">📆 最近 7 天</div>
+        <div class="sidebar-nav-item" data-tab="inbox">📥 收集箱</div>
+      </div>
+      <hr class="sidebar-divider">
+      <div class="sidebar-lists-area">
+        <div class="sidebar-title sidebar-title-row">
+          <span>📁 清单</span>
+          <button class="sidebar-title-add-btn" id="add-list-btn" title="新建清单">+</button>
+        </div>
+        <div class="list-tree-scroll">
+          <div class="list-tree" id="list-tree"></div>
+        </div>
+      </div>
+      <hr class="sidebar-divider">
+      <div class="sidebar-tag-area">
+        <div class="sidebar-title sidebar-title-row" id="tag-title" style="cursor:pointer">
+          <span>🏷️ 标签</span>
+          <span class="tag-tree-count" id="tag-total-count">0</span>
+        </div>
+        <div class="tag-tree-scroll">
+          <div class="tag-tree" id="tag-tree"></div>
+          <div class="tag-list-empty" id="tag-list-empty" style="display:none">暂无标签</div>
+        </div>
+      </div>
+      <hr class="sidebar-divider">
+      <div class="sidebar-bottom">
+        <div class="sidebar-nav-item" data-tab="completed">✅ 已完成</div>
+      </div>
+      <hr class="sidebar-divider">
+      <div class="sidebar-file-footer">
+        <div class="sidebar-file-trigger" id="sidebar-file-trigger">
+          <span>📂 文件操作</span>
+          <span class="sidebar-file-name" id="sidebar-file-name"></span>
+        </div>
+        <div class="sidebar-file-dropdown" id="sidebar-file-dropdown">
+          <div class="sidebar-file-dropdown-inner" id="sidebar-file-actions"></div>
+        </div>
+        <div class="sidebar-save-indicator" id="sidebar-save-indicator"></div>
+        <div class="sidebar-fsa-warning" id="sidebar-fsa-warning">当前浏览器不支持本地文件直写，数据仅保存在浏览器缓存中，请定期导出</div>
+      </div>
+    </div>
+  </aside>
+
+  <main class="main-content">
+    <div class="add-task-area">
+      <input type="text" id="task-input" placeholder="添加新任务，使用 #标签 进行分类..." maxlength="500">
+      <input type="date" id="task-date" title="截止日期（可留空）">
+      <select id="task-list-select" title="选择清单"></select>
+      <button id="add-btn">添加</button>
+    </div>
+
+    <div class="bulk-ops-bar" id="bulk-ops-bar" style="display:none">
+      <span class="bulk-ops-count" id="bulk-ops-count"></span>
+      <div class="bulk-ops-actions">
+        <button class="bulk-ops-btn" id="bulk-move-btn">📁 移动到清单</button>
+        <button class="bulk-ops-btn" id="bulk-set-date-btn">📅 设置截止日期</button>
+        <button class="bulk-ops-btn" id="bulk-note-btn">📝 批量备注</button>
+        <button class="bulk-ops-btn" id="bulk-tag-btn">🏷️ 批量标签</button>
+        <button class="bulk-ops-btn danger" id="bulk-delete-btn">🗑️ 批量删除</button>
+      </div>
+      <button class="bulk-ops-cancel" id="bulk-cancel-btn">✕ 取消选中</button>
+    </div>
+    <div class="file-prompt-card" id="file-prompt-card">
+      <div class="file-prompt-icon">📂</div>
+      <div class="file-prompt-text">请先打开或新建一个 JSON 文件以开始使用</div>
+      <div class="file-prompt-actions">
+        <button class="file-prompt-btn primary" id="prompt-open-btn">打开文件</button>
+        <button class="file-prompt-btn secondary" id="prompt-new-btn">新建文件</button>
+      </div>
+    </div>
+
+    <div class="scrollable-tasks">
+      <div class="task-group overdue-group" id="overdue-group">
+        <div class="group-header" data-group="overdue">
+          <span class="arrow-icon">&#9660;</span>
+          <span class="group-title">已过期 <span class="group-count" id="overdue-count">(0)</span></span>
+          <div class="group-header-right">
+            <button class="postpone-today-btn" id="postpone-today-btn">顺延至今天</button>
+          </div>
+        </div>
+        <div class="group-body" data-group="overdue"><div class="group-body-inner" id="overdue-list"></div></div>
+      </div>
+
+      <div class="task-group incomplete-group" id="incomplete-group">
+        <div class="group-header" data-group="incomplete">
+          <span class="arrow-icon">&#9660;</span>
+          <span class="group-title">未完成 <span class="group-count" id="incomplete-count">(0)</span></span>
+        </div>
+        <div class="group-body" data-group="incomplete"><div class="group-body-inner" id="incomplete-list"></div></div>
+      </div>
+
+      <div class="task-group complete-group" id="complete-group">
+        <div class="group-header" data-group="complete">
+          <span class="arrow-icon">&#9660;</span>
+          <span class="group-title">已完成 <span class="group-count" id="complete-count">(0)</span></span>
+          <div class="group-header-right">
+            <button class="clear-completed-header-btn" id="clear-completed-header-btn">清空已完成</button>
+          </div>
+        </div>
+        <div class="group-body" data-group="complete"><div class="group-body-inner" id="complete-list"></div></div>
+      </div>
+    </div>
+  </main>
+
+  <div class="right-column">
+    <div class="calendar-card" id="calendar-card">
+      <div class="calendar-header">
+        <button class="cal-nav-btn" id="cal-prev" title="上一月"></button>
+        <span class="cal-title" id="cal-title" title="点击切换年月"></span>
+        <button class="cal-nav-btn" id="cal-next" title="下一月"></button>
+      </div>
+      <div class="cal-jump-panel" id="cal-jump-panel">
+        <select id="cal-jump-year"></select>
+        <select id="cal-jump-month"></select>
+        <button class="cal-jump-go" id="cal-jump-go">跳转</button>
+      </div>
+      <div class="calendar-weekdays"><span>日</span><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span></div>
+      <div class="calendar-grid" id="calendar-grid"></div>
+      <button class="cal-today-btn" id="cal-today-btn">📅 回到今天</button>
+      <button class="cal-clear-btn" id="cal-clear-btn">❌ 清除日期筛选</button>
+    </div>
+    <div class="stats-button-container">
+      <button id="open-stats-btn" class="stats-open-btn">📊 统计看板</button>
+    </div>
+  </div>
+</div>
+
+<!-- Responsive panel toggle buttons (narrow screens) -->
+<button class="panel-toggle-btn left-toggle" id="sidebar-toggle" aria-label="打开导航面板">导航</button>
+<button class="panel-toggle-btn right-toggle" id="rightpanel-toggle" aria-label="打开日历面板">日历</button>
+<!-- Responsive panel overlays -->
+<div class="sidebar-overlay" id="sidebar-overlay"></div>
+<div class="right-overlay" id="right-overlay"></div>
+
+<div class="toast" id="toast"></div>
+
+<!-- Core modules -->
+<script src="js/utils.js"></script>
+	<script src="js/debug.js"></script>
+<script src="js/core/event-bus.js"></script>
+<script src="js/file-handler.js"></script>
+<script src="js/task-store.js"></script>
+<!-- UI base -->
+<script src="js/ui/dom-cache.js"></script>
+<script src="js/ui/helpers.js"></script>
+<!-- Feature modules -->
+<script src="js/modules/task-render.js"></script>
+<script src="js/modules/task-edit.js"></script>
+<script src="js/modules/task-events.js"></script>
+<script src="js/modules/task.js"></script>
+<script src="js/modules/tag.js"></script>
+<script src="js/modules/list.js"></script>
+<script src="js/modules/calendar.js"></script>
+<script src="js/modules/context-menu.js"></script>
+<script src="js/modules/multiselect.js"></script>
+<script src="js/modules/stats.js"></script>
+<!-- Remaining event handlers -->
+<script src="js/event-handlers/drag-events.js"></script>
+<script src="js/event-handlers/event-init.js"></script>
+<!-- Entry point -->
+<script src="js/main.js"></script>
+</body>
+</html>
